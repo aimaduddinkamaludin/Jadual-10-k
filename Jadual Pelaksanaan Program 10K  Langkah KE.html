@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadual Program 10,000 Langkah Sihat Putrajaya</title>
+    <!-- Muat React, ReactDOM dan Babel untuk JSX -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Muat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 8s linear infinite;
+        }
+        /* Penyesuaian scrollbar */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const Icons = {
+            Sneaker: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M3 12h3l2-4 4 10 4-12 2 6h3" />
+                    <path d="M21 16h-5.5a2.5 2.5 0 0 1-2.5-2.5V8a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a1 1 0 0 0 1-1Z" />
+                    <path d="M6 10h2" />
+                </svg>
+            ),
+            Award: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            ),
+            Calendar: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            ),
+            Sync: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            )
+        };
+
+        const App = () => {
+            const logoUrl = "https://cdn.brandfetch.io/idLirv1qEI/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=";
+            const [statusMap, setStatusMap] = useState({});
+
+            const scheduleData = [
+                { month: "APRIL", weeks: [{ unit: "Taklimat (BKP)", date: "1 - 3 Apr", session: null }, { unit: "PEJ YBM / YBTM", date: "6 - 10 Apr", session: 1 }, { unit: "PEJ KSU / TKSU (M)", date: "13 - 17 Apr", session: 2 }, { unit: "PEJ TKSU (S/D)", date: "20 - 24 Apr", session: 3 }, { unit: "-", date: "27 - 30 Apr", session: null }] },
+                { month: "MEI", weeks: [{ unit: "PUSPANITA", date: "4 - 8 Mei", session: 4 }, { unit: "PEJ SUBK(P) / BSM", date: "11 - 15 Mei", session: 5 }, { unit: "BAH. AKAUN", date: "18 - 22 Mei", session: 6 }, { unit: "BKSU", date: "25 - 29 Mei", session: 7 }, { unit: "-", date: "-", session: null }] },
+                { month: "JUN", weeks: [{ unit: "BAH. AUDIT DLM", date: "1 - 5 Jun", session: 8 }, { unit: "BEASSA", date: "8 - 12 Jun", session: 9 }, { unit: "BAH. BAJET", date: "15 - 19 Jun", session: 10 }, { unit: "BEM", date: "22 - 26 Jun", session: 11 }, { unit: "BKP", date: "29 - 30 Jun", session: 12 }] },
+                { month: "JULAI", weeks: [{ unit: "MTEN / PEJ PUU", date: "1 - 3 Jul", session: 13 }, { unit: "BIPST", date: "6 - 10 Jul", session: 14 }, { unit: "K-EKONOMI", date: "13 - 17 Jul", session: 15 }, { unit: "BKA", date: "20 - 24 Jul", session: 16 }, { unit: "UNIT INTEGRITI", date: "27 - 31 Jul", session: 17 }] },
+                { month: "OGOS", weeks: [{ unit: "BKKA / BPsT", date: "3 - 7 Ogs", session: 18 }, { unit: "BKEW", date: "10 - 14 Ogs", session: 19 }, { unit: "UKK", date: "17 - 21 Ogs", session: 20 }, { unit: "BPW", date: "24 - 28 Ogs", session: 21 }, { unit: "-", date: "31 Ogs", session: null }] },
+                { month: "SEPTEMBER", weeks: [{ unit: "BPW", date: "1 - 4 Sep", session: 22 }, { unit: "PADU", date: "7 - 11 Sep", session: 23 }, { unit: "BPN", date: "14 - 18 Sep", session: 24 }, { unit: "BAH. PEMBANGUNAN", date: "21 - 25 Sep", session: 25 }, { unit: "BEQUITI", date: "28 - 30 Sep", session: 26 }] },
+                { month: "OKTOBER", weeks: [{ unit: "BPMI", date: "1 - 2 Okt", session: 27 }, { unit: "BTENAGA", date: "5 - 9 Okt", session: 28 }, { unit: "BIP", date: "12 - 16 Okt", session: 29 }, { unit: "BINFRA", date: "19 - 23 Okt", session: 30 }, { unit: "BPKP", date: "26 - 30 Okt", session: 31 }] },
+                { month: "NOVEMBER", weeks: [{ unit: "BPM", date: "2 - 6 Nov", session: 32 }, { unit: "UNIT STATISTIK", date: "9 - 13 Nov", session: 33 }, { unit: "BTANI", date: "16 - 20 Nov", session: 34 }, { unit: "BPS", date: "23 - 27 Nov", session: 35 }, { unit: "-", date: "30 Nov", session: null }] },
+                { month: "DISEMBER", weeks: [{ unit: "-", date: "1 - 4 Dis", session: null }, { unit: "-", date: "7 - 11 Dis", session: null }, { unit: "-", date: "14 - 18 Dis", session: null }, { unit: "-", date: "21 - 24 Dis", session: null }, { unit: "-", date: "28 - 31 Dis", session: null }] }
+            ];
+
+            const toggleStatus = (month, weekIdx) => {
+                const key = `${month}-${weekIdx}`;
+                setStatusMap(prev => ({
+                    ...prev,
+                    [key]: ((prev[key] || 0) + 1) % 4
+                }));
+            };
+
+            const getStatusStyle = (val) => {
+                switch(val) {
+                    case 1: return "bg-green-500 border-green-600 shadow-md shadow-green-500/30";
+                    case 2: return "bg-red-500 border-red-600 shadow-md shadow-red-500/30";
+                    case 3: return "bg-white border-slate-300 shadow-sm flex items-center justify-center";
+                    default: return "bg-white border-slate-300";
+                }
+            };
+
+            return (
+                <div className="min-h-screen p-2 md:p-6 flex justify-center antialiased">
+                    <div className="max-w-7xl w-full bg-white shadow-xl rounded-2xl overflow-hidden flex flex-col border-t-[10px] border-slate-900 relative">
+                        
+                        <div className="absolute top-40 right-10 opacity-[0.03] rotate-12 pointer-events-none">
+                            <Icons.Sneaker size={500} className="text-slate-900" />
+                        </div>
+
+                        <header className="bg-slate-900 text-white p-4 md:p-12 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-500/5 blur-[180px] rounded-full"></div>
+                            <div className="flex flex-col md:flex-row items-center gap-10 relative z-10 w-full">
+                                <div className="w-28 h-28 md:w-44 md:h-44 bg-white p-2.5 rounded-3xl shadow-2xl border-2 border-amber-400 overflow-hidden shrink-0 flex items-center justify-center">
+                                    <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
+                                </div>
+                                <div className="flex-1 text-center md:text-left flex flex-col justify-center">
+                                    <div className="space-y-2">
+                                        <h1 className="text-2xl md:text-3xl lg:text-5xl font-black leading-[1.15] tracking-tighter uppercase drop-shadow-lg">
+                                            <span className="opacity-90">JADUAL PELAKSANAAN PROGRAM</span> <br />
+                                            <span className="text-white">10000 LANGKAH SIHAT PUTRAJAYA</span> <br />
+                                            <span className="text-amber-400">KEMENTERIAN EKONOMI</span>
+                                        </h1>
+                                        
+                                        <div className="flex flex-col md:flex-row md:items-center gap-6 pt-4 text-white">
+                                            <div className="inline-block px-6 py-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
+                                                <p className="text-sm md:text-xl font-bold italic tracking-wide">
+                                                    "Langkah Sihat, Minda Cerdas, Produktiviti Melonjak"
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2 justify-center md:justify-start opacity-70 border-l-0 md:border-l border-white/20 md:pl-6">
+                                                <Icons.Calendar size={22} className="text-amber-400" />
+                                                <h2 className="text-base md:text-xl font-black tracking-[0.2em] uppercase">2026</h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main className="p-2 md:p-8 overflow-x-auto bg-white relative z-10">
+                            <table className="w-full border-collapse min-w-[950px] border border-slate-200 shadow-sm rounded-lg overflow-hidden">
+                                <thead>
+                                    <tr className="bg-slate-800 text-white text-[14px]">
+                                        <th className="p-4 font-black uppercase border border-slate-700 w-32 tracking-widest bg-slate-900 text-center">Bulan</th>
+                                        {[1,2,3,4,5].map(i => <th key={i} className="p-4 font-black uppercase border border-slate-700 tracking-wider text-center">Minggu {i}</th>)}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {scheduleData.map((row, index) => (
+                                        <tr key={index} className={index % 2 === 0 ? "bg-white" : "bg-slate-50/30"}>
+                                            <td className="p-4 border border-slate-200 bg-slate-50 font-black text-slate-800 text-[14px] text-center uppercase border-r-4 border-r-amber-400/20">
+                                                {row.month}
+                                            </td>
+                                            {row.weeks.map((week, weekIdx) => {
+                                                const isEmpty = week.unit === "-";
+                                                const status = statusMap[`${row.month}-${weekIdx}`] || 0;
+                                                
+                                                return (
+                                                  <td key={weekIdx} className={`p-3 border border-slate-200 relative group min-h-[100px] transition-all ${isEmpty ? 'bg-slate-100/10' : 'hover:bg-amber-50/30'}`}>
+                                                    <div className="flex justify-between items-start mb-2">
+                                                      <div className={`text-[9px] font-black px-2 py-0.5 rounded-md ${isEmpty ? 'text-slate-300 border border-slate-50' : 'bg-slate-800 text-white'}`}>
+                                                        {week.date}
+                                                      </div>
+                                                      {week.session && (
+                                                        <div className="text-[10px] font-black italic text-white bg-amber-500 px-2 py-0.5 rounded-full shadow-md border border-amber-600 ring-1 ring-amber-400">
+                                                          S{week.session}
+                                                        </div>
+                                                      )}
+                                                    </div>
+                                                    {!isEmpty ? (
+                                                      <div className="flex flex-col h-full justify-between gap-2 min-h-[50px]">
+                                                        <div className="text-[11px] font-bold text-slate-800 uppercase leading-tight tracking-tight min-h-[26px]">
+                                                          {week.unit}
+                                                        </div>
+                                                        <div className="flex justify-end items-end">
+                                                          <button 
+                                                            onClick={() => toggleStatus(row.month, weekIdx)}
+                                                            className={`w-5 h-5 md:w-7 md:h-7 rounded-full border transition-all flex items-center justify-center hover:scale-110 active:scale-95 shadow-sm ${getStatusStyle(status)}`}
+                                                            title="Klik status"
+                                                          >
+                                                            {status === 3 && <Icons.Sync size={12} className="text-slate-400 animate-spin-slow" />}
+                                                          </button>
+                                                        </div>
+                                                      </div>
+                                                    ) : (
+                                                      <div className="h-6 flex items-center justify-center opacity-[0.03]">
+                                                        <Icons.Sneaker size={28} className="text-slate-900" />
+                                                      </div>
+                                                    )}
+                                                  </td>
+                                                );
+                                            })}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </main>
+
+                        <footer className="bg-slate-900 p-6 md:p-12 text-white relative z-20 border-t border-slate-800">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                                <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden group text-slate-900">
+                                    <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 -mr-16 -mt-16 rounded-full opacity-50"></div>
+                                    <div className="relative z-10">
+                                        <div className="flex items-center gap-5 mb-5">
+                                            <div className="bg-amber-500 p-3 rounded-2xl shadow-lg">
+                                                <Icons.Sneaker size={24} className="text-slate-900" />
+                                            </div>
+                                            <div>
+                                                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest leading-none mb-1.5">Panduan Penandaan Status</h3>
+                                                <p className="text-[10px] text-slate-500 font-medium italic">Klik bulatan dalam jadual untuk kemaskini status:</p>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-3 gap-4">
+                                            <div className="flex items-center gap-2.5 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100 shadow-sm">
+                                                <div className="w-5 h-5 rounded-full bg-green-500 shadow-sm shadow-green-500/30"></div>
+                                                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-tighter">Selesai</span>
+                                            </div>
+                                            <div className="flex items-center gap-2.5 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100 shadow-sm">
+                                                <div className="w-5 h-5 rounded-full bg-red-500 shadow-sm shadow-red-500/30"></div>
+                                                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-tighter">Tunda</span>
+                                            </div>
+                                            <div className="flex items-center gap-2.5 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100 shadow-sm">
+                                                <div className="w-5 h-5 rounded-full bg-white border border-slate-300 flex items-center justify-center">
+                                                   <Icons.Sync size={12} className="text-slate-400" />
+                                                </div>
+                                                <span className="text-[10px] font-bold text-slate-700 uppercase tracking-tighter leading-tight">Tukar Tarikh</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex flex-col items-center lg:items-end gap-5 opacity-95 text-white">
+                                    <div className="h-0.5 w-64 bg-gradient-to-r from-transparent via-amber-500/50 to-amber-500 rounded-full mb-2"></div>
+                                    <p className="text-[10px] font-bold tracking-widest uppercase italic opacity-80 text-center lg:text-right">
+                                        BAHAGIAN KHIDMAT PENGURUSAN <br /> KEMENTERIAN EKONOMI
+                                    </p>
+                                </div>
+                            </div>
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
